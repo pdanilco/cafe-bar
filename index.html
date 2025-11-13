@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Система управления кафе/баром</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="logo">Система управления кафе/баром (ЛР)</div>
+    <div class="current-user" id="currentUserInfo">Не вошли</div>
+  </header>
+
+  <main>
+
+    <!-- ЭКРАН 1: выбор входа -->
+    <section id="screen-landing" class="screen active">
+      <h1>Система управления кафе/баром</h1>
+      <p>Выберите, как войти в систему:</p>
+      <div class="landing-buttons">
+        <button onclick="showScreen('screen-guest-register')">Войти как гость</button>
+        <button onclick="showScreen('screen-staff-register')">Войти как персонал</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: регистрация гостя -->
+    <section id="screen-guest-register" class="screen">
+      <h2>Регистрация гостя</h2>
+      <label>
+        Имя гостя:
+        <input id="guestNameInput" type="text" placeholder="Например: Компания гостей" />
+      </label>
+      <button onclick="registerGuest()">Продолжить как гость</button>
+      <button class="link" onclick="showScreen('screen-landing')">← Назад</button>
+    </section>
+
+    <!-- ЭКРАН 3: вход персонала -->
+    <section id="screen-staff-register" class="screen">
+      <h2>Вход для персонала</h2>
+      <label>
+        Имя:
+        <input id="staffNameInput" type="text" placeholder="Настя / Костя / Максим ..." />
+      </label>
+      <label>
+        Роль:
+        <select id="staffRoleSelect">
+          <option value="waiter">Официант (Настя)</option>
+          <option value="bartender">Бармен (Костя)</option>
+          <option value="kitchen">Кухня (Максим Лавров)</option>
+          <option value="admin">Администратор (Виктор Петрович)</option>
+          <option value="director">Директор (Виктория Сергеевна)</option>
+        </select>
+      </label>
+      <label>
+        Код доступа:
+        <input id="staffCodeInput" type="password" autocomplete="off" />
+      </label>
+      <button onclick="registerStaff()">Войти</button>
+      <button class="link" onclick="showScreen('screen-landing')">← Назад</button>
+      <p class="hint">
+        Для проверки используются коды: WAITER-2025, BARMAN-2025, KITCHEN-2025, ADMIN-2025, DIR-2025
+      </p>
+    </section>
+
+    <!-- ЭКРАН 4: гость — меню/корзина -->
+    <section id="screen-guest-menu" class="screen">
+      <h2>Меню для гостя</h2>
+      <div class="layout-columns">
+        <div class="column">
+          <h3>Меню</h3>
+          <input id="guestSearchInput" type="text" placeholder="Поиск по меню" oninput="renderGuestMenu()" />
+          <div id="guestCategoryFilters" class="chip-row"></div>
+          <div id="guestMenuList" class="card-grid"></div>
+        </div>
+        <div class="column">
+          <h3>Корзина</h3>
+          <div id="guestCart"></div>
+          <div id="guestCartTotal" class="total-line"></div>
+          <button onclick="guestCheckout()">Перейти к оплате</button>
+          <p class="hint">Модуль онлайн-оплаты находится в разработке.</p>
+        </div>
+      </div>
+      <button class="link" onclick="logout()">← Выйти</button>
+    </section>
+
+    <!-- ЭКРАН 5: официант — план зала + меню/заказ -->
+    <section id="screen-waiter" class="screen">
+      <h2>Официант · План зала и заказы</h2>
+      <div class="layout-columns">
+        <div class="column">
+          <h3>План зала</h3>
+          <div id="hallPlan" class="card-grid"></div>
+        </div>
+        <div class="column">
+          <h3>Меню и заказ</h3>
+          <input id="waiterSearchInput" type="text" placeholder="Поиск по меню" oninput="renderWaiterMenu()" />
+          <div id="waiterCategoryFilters" class="chip-row"></div>
+          <div id="waiterMenuList" class="card-grid small"></div>
+          <h3>Текущий заказ</h3>
+          <div id="waiterOrderPanel"></div>
+        </div>
+      </div>
+      <button class="link" onclick="showScreen('screen-flows')">Схема переходов</button>
+      <button class="link" onclick="logout()">← Выйти</button>
+    </section>
+
+    <!-- ЭКРАН 6: бармен — очередь тикетов -->
+    <section id="screen-bartender" class="screen">
+      <h2>Бармен · Очередь заказов бара</h2>
+      <div id="barTickets" class="card-grid"></div>
+      <button class="link" onclick="showScreen('screen-flows')">Схема переходов</button>
+      <button class="link" onclick="logout()">← Выйти</button>
+    </section>
+
+    <!-- ЭКРАН 7: кухня — очередь тикетов -->
+    <section id="screen-kitchen" class="screen">
+      <h2>Кухня · Очередь заказов кухни</h2>
+      <div id="kitchenTickets" class="card-grid"></div>
+      <button class="link" onclick="showScreen('screen-flows')">Схема переходов</button>
+      <button class="link" onclick="logout()">← Выйти</button>
+    </section>
+
+    <!-- ЭКРАН 8: администратор/директор -->
+    <section id="screen-admin" class="screen">
+      <h2>Администрирование · план зала, меню, отчёты</h2>
+
+      <h3>Распределение официантов по столам</h3>
+      <div id="adminHallPlan" class="card-grid"></div>
+
+      <h3>Редактирование меню</h3>
+      <div class="layout-columns">
+        <div class="column">
+          <label>Название:
+            <input id="adminItemName" type="text">
+          </label>
+          <label>Цена:
+            <input id="adminItemPrice" type="number">
+          </label>
+          <label>Категория:
+            <select id="adminItemCat"></select>
+          </label>
+          <label>Назначение:
+            <select id="adminItemTo">
+              <option value="kitchen">Кухня</option>
+              <option value="bar">Бар</option>
+            </select>
+          </label>
+          <button onclick="adminAddMenuItem()">Добавить позицию</button>
+        </div>
+        <div class="column">
+          <div id="adminMenuList"></div>
+        </div>
+      </div>
+
+      <h3>Отчёты</h3>
+      <div id="adminReports"></div>
+
+      <button class="link" onclick="showScreen('screen-flows')">Схема переходов</button>
+      <button class="link" onclick="logout()">← Выйти</button>
+    </section>
+
+    <!-- ЭКРАН 9: схема переходов -->
+    <section id="screen-flows" class="screen">
+      <h2>Схема переходов между основными экранами</h2>
+      <p>Описание соответствует сценариям из ЛР 1–2.</p>
+      <ul>
+        <li>Гость: Вход → Меню → Корзина → Оплата (модуль в разработке).</li>
+        <li>Официант: Вход → План зала → Меню/заказ → Отправка на кухню/в бар → Закрытие счёта.</li>
+        <li>Бармен: Вход → Очередь заказов бара → Отметка готовности.</li>
+        <li>Кухня: Вход → Очередь заказов кухни → Отметка готовности.</li>
+        <li>Администратор: Вход → План зала/смены → Редактирование меню → Отчёты.</li>
+        <li>Директор: Вход → Администрирование → Базовые отчёты + дополнительная аналитика.</li>
+      </ul>
+      <button class="link" onclick="showPreviousRoleScreen()">← Назад к рабочему экрану</button>
+    </section>
+
+  </main>
+
+  <!-- Кнопка ЧАТ-ПОМОЩНИКА (для ЛР4) -->
+  <button id="chatButton" class="chat-button" onclick="toggleChat()">
+    🤖 Помощь
+  </button>
+
+  <div id="chatPanel" class="chat-panel hidden">
+    <div class="chat-header">
+      Раздел помощи
+      <span class="close" onclick="toggleChat()">×</span>
+    </div>
+    <div class="chat-body">
+      <p>Раздел контекстной помощи. В следующей лабораторной работе здесь планируется чат-бот.</p>
+      <p>Сейчас можно и самому поискать.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
